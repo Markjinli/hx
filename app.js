@@ -368,6 +368,26 @@ form.addEventListener("change", (event) => {
 personAInput.addEventListener("input", updateBuilderSharePreview);
 personBInput.addEventListener("input", updateBuilderSharePreview);
 
+byId("quick-fill").addEventListener("click", () => {
+  const samples = {
+    personA: "林知夏",
+    personB: "周亦安",
+    date: "2027-05-20",
+    time: "18:08",
+    venue: "合禧宴会厅",
+    address: "上海市黄浦区中山东一路 18 号 3 楼",
+    message: DEFAULT_MESSAGE,
+  };
+  for (const [name, value] of Object.entries(samples)) {
+    const field = form.elements.namedItem(name);
+    if (field) field.value = value;
+  }
+  messageCount.value = String(Array.from(messageInput.value).length);
+  clearFormError();
+  updateBuilderSharePreview();
+  showToast("已填入示例内容，可直接生成链接");
+});
+
 byId("open-invite").addEventListener("click", () => setPage("content"));
 musicToggle?.addEventListener("click", toggleInviteMusic);
 inviteMusic?.addEventListener("play", updateMusicControl);
