@@ -7,7 +7,7 @@
  * presented as encryption.
  */
 
-export const INVITE_VERSION = 2;
+export const INVITE_VERSION = 3;
 export const HASH_KEY = "i";
 export const MAX_PAYLOAD_BYTES = 1400;
 export const MAX_ENCODED_LENGTH = 1900;
@@ -21,6 +21,9 @@ export const FIELD_LIMITS = Object.freeze({
   venue: 40,
   address: 80,
   message: 120,
+  coords: 40,
+  reason: 40,
+  gift: 60,
 });
 
 export class InviteLinkError extends Error {
@@ -56,6 +59,14 @@ function isRealTime(value) {
   return Boolean(match && Number(match[1]) < 24 && Number(match[2]) < 60);
 }
 
+function isRealCoords(value) {
+  const match = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(value);
+  if (!match) return false;
+  const lng = Number(match[1]);
+  const lat = Number(match[2]);
+  return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90;
+}
+
 export function normalizeInvite(input, { requireFields = true } = {}) {
   const invite = {
     personA: cleanText(input?.personA, FIELD_LIMITS.personA),
@@ -66,9 +77,14 @@ export function normalizeInvite(input, { requireFields = true } = {}) {
     address: cleanText(input?.address, FIELD_LIMITS.address),
     message: cleanText(input?.message, FIELD_LIMITS.message),
   };
+  const coords = cleanText(input?.coords, FIELD_LIMITS.coords)
+    .replace(/[，\s]+/g, ",")
+    .replace(/^,+|,+$/g, "");
+  const reason = cleanText(input?.reason, FIELD_LIMITS.reason);
+  const gift = cleanText(input?.gift, FIELD_LIMITS.gift);
 
   if (requireFields && (!invite.personA || !invite.personB || !invite.date || !invite.venue)) {
-    throw new InviteLinkError("请填写两位新人姓名、婚礼日期和宴会地点。", "MISSING_FIELDS");
+    throw new InviteLinkError("请填写「两位新人」、喜事日期和相聚地点。", "MISSING_FIELDS");
   }
   if (invite.date && !isRealDate(invite.date)) {
     throw new InviteLinkError("婚礼日期格式不正确。", "INVALID_DATE");
@@ -76,6 +92,12 @@ export function normalizeInvite(input, { requireFields = true } = {}) {
   if (!isRealTime(invite.time)) {
     throw new InviteLinkError("开席时间格式不正确。", "INVALID_TIME");
   }
+  if (coords && !isRealCoords(coords)) {
+    throw new InviteLinkError("地图坐标格式不正确，请填写「经度,纬度」。", "INVALID_COORDS");
+  }
+  if (coords) invite.coords = coords;
+  if (reason) invite.reason = reason;
+  if (gift) invite.gift = gift;
 
   return invite;
 }
@@ -174,6 +196,9 @@ export function encodeInvite(input) {
     invite.venue,
     invite.address,
     invite.message,
+    invite.coords || "",
+    invite.reason || "",
+    invite.gift || "",
   ].join("\x1f");
   const bytes = new TextEncoder().encode(compactPayload);
   if (bytes.length > MAX_PAYLOAD_BYTES) {
@@ -189,6 +214,26 @@ export function encodeInvite(input) {
 export function decodeInvite(encoded) {
   if (!encoded || encoded.length > MAX_ENCODED_LENGTH) {
     throw new InviteLinkError("专属链接为空或内容过长。", "BAD_LENGTH");
+  }
+
+  const v3Match = /^3\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{6})$/.exec(encoded);
+  if (v3Match) {
+    const payload = decodePayloadText(v3Match[1], v3Match[2], "base64url").split("\x1f");
+    if (payload.length !== 10) {
+      throw new InviteLinkError("专属链接内容已损坏。", "BAD_PAYLOAD");
+    }
+    return normalizeInvite({
+      personA: payload[0],
+      personB: payload[1],
+      date: restoreDate(payload[2]),
+      time: restoreTime(payload[3]),
+      venue: payload[4],
+      address: payload[5],
+      message: payload[6],
+      coords: payload[7],
+      reason: payload[8],
+      gift: payload[9],
+    });
   }
 
   const v2Match = /^2\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{6})$/.exec(encoded);
@@ -232,7 +277,7 @@ export function decodeInvite(encoded) {
   }
 
   const versionMatch = /^(?:v)?(\d+)\./.exec(encoded);
-  if (versionMatch && ![1, INVITE_VERSION].includes(Number(versionMatch[1]))) {
+  if (versionMatch && ![1, 2, INVITE_VERSION].includes(Number(versionMatch[1]))) {
     throw new InviteLinkError("这个请帖链接版本暂不受支持。", "UNSUPPORTED_VERSION");
   }
   throw new InviteLinkError("专属链接格式不完整。", "BAD_TOKEN_FORMAT");

@@ -55,22 +55,22 @@
             <span><strong>合禧</strong><small>HEXI INVITATION</small></span>
           </a>
           <div class="header-actions">
-            <button type="button" id="quick-fill" class="quick-fill-btn">一键填写</button>
+            <button type="button" id="quick-fill" class="quick-fill-btn">随机挑一件</button>
             <span class="local-badge"><i aria-hidden="true"></i> 无需登录 · 无需服务器</span>
           </div>
         </header>
 
         <div class="builder-layout">
           <div class="builder-intro">
-            <p class="eyebrow"><span></span> 免费婚礼 H5 请帖 <span></span></p>
-            <h1 id="builder-title">把这一份喜悦，<em>送到重要的人手中</em></h1>
-            <p class="intro-copy">写下你们的姓名、好日子与相聚地点。一次生成，一条链接，让每位来宾从欢迎封面开启专属请帖。</p>
+            <p class="eyebrow"><span></span> 整活喜帖 · 纯静态 H5 <span></span></p>
+            <h1 id="builder-title">把一件小事，<em>办成终身大事</em></h1>
+            <p class="intro-copy">公司聚餐、疯狂星期四、奶茶凑单……套进婚礼请帖的排版里。对方以为你要结婚，点开才发现是叫你吃饭。</p>
             <div class="flow-preview" aria-label="生成流程">
-              <div><b>01</b><span><strong>填写喜讯</strong><small>姓名 · 时间 · 地点</small></span></div>
+              <div><b>01</b><span><strong>挑桩喜事</strong><small>模板 · 时间 · 地点</small></span></div>
               <i aria-hidden="true">→</i>
               <div><b>02</b><span><strong>生成链接</strong><small>信息只存在网址中</small></span></div>
               <i aria-hidden="true">→</i>
-              <div><b>03</b><span><strong>分享请帖</strong><small>来宾从封面开启</small></span></div>
+              <div><b>03</b><span><strong>坐等回复</strong><small>来宾从封面开启</small></span></div>
             </div>
 
             <div class="mini-invite" aria-hidden="true">
@@ -85,31 +85,36 @@
 
           <form id="invite-form" class="invite-form" novalidate>
             <div class="form-heading">
-              <div><span>CREATE YOUR INVITATION</span><h2>写下你们的好消息</h2></div>
+              <div><span>CREATE YOUR INVITATION</span><h2>写下这桩「好消息」</h2></div>
               <b aria-hidden="true">囍</b>
             </div>
 
             <div id="form-error" class="form-error" role="alert" hidden></div>
 
+            <fieldset class="preset-fieldset">
+              <legend><span>00</span> 挑一桩喜事 <small>一键填好，改改地址就能发</small></legend>
+              <div id="preset-grid" class="preset-grid"></div>
+            </fieldset>
+
             <fieldset>
-              <legend><span>01</span> 两位新人</legend>
+              <legend><span>01</span> 喜帖上的「两位新人」 <small>看起来越像姓名越有戏</small></legend>
               <div class="field-row">
                 <label class="field">
-                  <span>姓名一</span>
-                  <input id="person-a" name="personA" type="text" maxlength="20" autocomplete="name" placeholder="例如：林知夏" required />
+                  <span>主角一</span>
+                  <input id="person-a" name="personA" type="text" maxlength="20" autocomplete="off" placeholder="例如：公司 / 我 / 奶茶" required />
                 </label>
                 <label class="field">
-                  <span>姓名二</span>
-                  <input id="person-b" name="personB" type="text" maxlength="20" autocomplete="name" placeholder="例如：周亦安" required />
+                  <span>主角二</span>
+                  <input id="person-b" name="personB" type="text" maxlength="20" autocomplete="off" placeholder="例如：聚餐 / 疯狂星期四" required />
                 </label>
               </div>
             </fieldset>
 
             <fieldset>
-              <legend><span>02</span> 婚礼时间</legend>
+              <legend><span>02</span> 良辰吉日</legend>
               <div class="field-row date-row">
                 <label class="field date-field">
-                  <span>婚礼日期</span>
+                  <span>喜事日期</span>
                   <input id="wedding-date" name="date" type="date" required />
                 </label>
                 <label class="field time-field">
@@ -123,11 +128,15 @@
               <legend><span>03</span> 相聚地点</legend>
               <label class="field">
                 <span>宴会地点</span>
-                <input id="venue" name="venue" type="text" maxlength="40" placeholder="酒店或宴会厅名称" required />
+                <input id="venue" name="venue" type="text" maxlength="40" placeholder="餐厅 / 门店 / 集合点名称" required />
               </label>
               <label class="field">
-                <span>详细地址 <small>可选</small></span>
+                <span>详细地址 <small>可选 · 用于地图跳转</small></span>
                 <input id="address" name="address" type="text" maxlength="80" placeholder="街道、门牌号、厅名" />
+              </label>
+              <label class="field">
+                <span>地图坐标 <small>可选 · 经度,纬度</small></span>
+                <input id="map-coords" name="coords" type="text" maxlength="40" inputmode="decimal" placeholder="如 116.397,39.908；留空按地点名称搜索" />
               </label>
             </fieldset>
 
@@ -135,12 +144,24 @@
               <legend><span>04</span> 邀请寄语</legend>
               <label class="field">
                 <span>想对来宾说的话 <small><output id="message-count">0</output>/120</small></span>
-                <textarea id="message" name="message" maxlength="120" rows="3" placeholder="例如：诚邀您见证我们的幸福时刻，期待与您相聚。"></textarea>
+                <textarea id="message" name="message" maxlength="120" rows="3" placeholder="例如：良辰已定，薄宴备好。其实只是公司聚餐，不许请假。"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend><span>05</span> 点开后的「真相」 <small>封面保持婚礼伪装，详情再揭晓</small></legend>
+              <label class="field">
+                <span>真相标题 <small>可选</small></span>
+                <input id="reveal-reason" name="reason" type="text" maxlength="40" placeholder="例如：其实只是公司聚餐" />
+              </label>
+              <label class="field">
+                <span>随礼方式 <small>可选 · 搞笑用</small></span>
+                <input id="reveal-gift" name="gift" type="text" maxlength="60" placeholder="例如：随礼方式：V我50，备注「新婚快乐」" />
               </label>
             </fieldset>
 
             <fieldset class="share-choice-fieldset">
-              <legend><span>05</span> 分享小图 <small>用于卡片缩略图，实际显示由微信决定</small></legend>
+              <legend><span>06</span> 分享小图 <small>用于卡片缩略图，实际显示由微信决定</small></legend>
               <div class="icon-choice-grid">
                 <label class="choice-label icon-choice">
                   <input type="radio" name="shareIcon" value="double-happiness" checked />
@@ -174,7 +195,7 @@
             </fieldset>
 
             <fieldset class="share-choice-fieldset">
-              <legend><span>06</span> 分享文案 <small>显示在微信卡片标题下方</small></legend>
+              <legend><span>07</span> 分享文案 <small>显示在微信卡片标题下方</small></legend>
               <div class="copy-choice-grid">
                 <label class="choice-label copy-choice">
                   <input type="radio" name="shareCopy" value="classic" checked />
@@ -287,6 +308,26 @@
                 </div>
               </div>
 
+              <section id="reveal-block" class="reveal-block" aria-label="喜事真相" hidden>
+                <span class="reveal-stamp" aria-hidden="true">真 相 揭 晓</span>
+                <p class="reveal-kicker">不要紧张，其实……</p>
+                <h2 id="reveal-reason"></h2>
+                <p id="reveal-gift" class="reveal-gift"></p>
+              </section>
+
+              <section id="map-panel" class="map-panel" aria-label="地点导航">
+                <div class="map-panel-head">
+                  <span class="map-pin" aria-hidden="true">📍</span>
+                  <div><small>喜宴地点 · 地图直达</small><strong id="map-query"></strong></div>
+                </div>
+                <div class="map-links">
+                  <a id="map-amap" class="map-link" href="#" target="_blank" rel="noopener noreferrer">高德地图 ↗</a>
+                  <a id="map-baidu" class="map-link" href="#" target="_blank" rel="noopener noreferrer">百度地图 ↗</a>
+                  <a id="map-apple" class="map-link" href="#" target="_blank" rel="noopener noreferrer">苹果地图 ↗</a>
+                </div>
+                <p class="map-note">点击会在新窗口打开地图应用或网页，请确认地点无误再出发</p>
+              </section>
+
               <div class="await-block">
                 <i aria-hidden="true"></i>
                 <p>敬备喜宴 · 恭候光临</p>
@@ -297,7 +338,7 @@
                 <p><strong>把这份喜悦分享出去</strong><span>无论从哪一页分享，来宾打开后都会先看到欢迎封面。</span></p>
                 <button id="share-invite" class="share-primary" type="button">分享专属请帖</button>
                 <button id="copy-link" class="share-secondary" type="button">复制专属链接</button>
-                <button id="make-mine" class="make-mine" type="button">我也要制作一份</button>
+                <button id="make-mine" class="make-mine" type="button">我也要整一份喜帖</button>
               </div>
 
               <footer class="invite-footer"><span aria-hidden="true">囍</span><p>合禧请帖</p></footer>

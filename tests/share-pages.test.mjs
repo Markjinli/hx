@@ -88,7 +88,7 @@ test("a selected presentation changes only the static path while personal data s
   assert.equal(routePath, "1/");
   assert.equal(parsed.pathname, `/hx/${routePath}`);
   assert.equal(parsed.search, "");
-  assert.match(parsed.hash, /^#2\./);
+  assert.match(parsed.hash, /^#3\./);
   assert.doesNotMatch(`${parsed.pathname}${parsed.search}`, /短链测试甲|短链测试乙|短链测试宴会厅/);
   assert.deepEqual(inviteFromHash(parsed.hash), invite);
 });

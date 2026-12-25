@@ -41,13 +41,32 @@ function dynamicV1Token(invite) {
   return `v1.${encodedPayload}.${crc32(bytes).toString(16).padStart(8, "0")}`;
 }
 
-test("round-trips Chinese, emoji and punctuation through the compact v2 token", () => {
+test("round-trips Chinese, emoji and punctuation through the compact v3 token", () => {
   const encoded = encodeInvite(fixture);
-  assert.match(encoded, /^2\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6}$/);
+  assert.match(encoded, /^3\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{6}$/);
   const compactPayload = Buffer.from(encoded.split(".")[1], "base64url").toString("utf8").split("\x1f");
   assert.deepEqual(compactPayload.slice(2, 4), ["20261018", "1818"]);
   assert.deepEqual(decodeInvite(encoded), fixture);
   assert.ok(encoded.length <= knownV1Token.length - 25, `${encoded.length} should be clearly shorter than ${knownV1Token.length}`);
+});
+
+test("keeps old v2 compact tokens readable and validates optional v3 fields", () => {
+  const compact = [fixture.personA, fixture.personB, "20261018", "1818", fixture.venue, fixture.address, fixture.message].join("\x1f");
+  const bytes = new TextEncoder().encode(compact);
+  const checksum = Buffer.alloc(4);
+  checksum.writeUInt32BE(crc32(bytes), 0);
+  const v2Token = `2.${Buffer.from(bytes).toString("base64url")}.${checksum.toString("base64url")}`;
+  assert.deepEqual(decodeInvite(v2Token), fixture);
+
+  const prank = {
+    ...fixture,
+    coords: "116.397,39.908",
+    reason: "其实只是公司聚餐 🍲",
+    gift: "随礼方式：V我50，备注「新婚快乐」",
+  };
+  assert.deepEqual(decodeInvite(encodeInvite(prank)), prank);
+  assert.throws(() => encodeInvite({ ...fixture, coords: "不是坐标" }), (error) => error instanceof InviteLinkError && error.code === "INVALID_COORDS");
+  assert.throws(() => encodeInvite({ ...fixture, coords: "999,39" }), (error) => error instanceof InviteLinkError && error.code === "INVALID_COORDS");
 });
 
 test("keeps known and dynamically constructed v1 invitation links compatible", () => {
@@ -65,12 +84,12 @@ test("creates a project-path-safe URL, drops queries, and restores from hash", (
   assert.equal(parsed.origin, "https://markjinli.github.io");
   assert.equal(parsed.pathname, "/hx/");
   assert.equal(parsed.search, "");
-  assert.match(parsed.hash, /^#2\./);
+  assert.match(parsed.hash, /^#3\./);
   assert.deepEqual(inviteFromHash(parsed.hash), fixture);
   assert.ok(url.length < 2048);
 });
 
-test("extracts both bare v2 and legacy i= hashes", () => {
+test("extracts both bare v3 and legacy i= hashes", () => {
   const v2 = encodeInvite(fixture);
   assert.equal(encodedInviteFromHash(`#${v2}`), v2);
   assert.equal(encodedInviteFromHash(`#i=${knownV1Token}`), knownV1Token);
@@ -93,7 +112,7 @@ test("detects truncation, mutation, unknown versions and malformed payloads", ()
   const mutated = `${parts[0]}.${mutatedPayload}.${parts[2]}`;
   assert.throws(() => decodeInvite(encoded.slice(0, -2)), /格式不完整|缺失|改动/);
   assert.throws(() => decodeInvite(mutated), (error) => error instanceof InviteLinkError && error.code === "CHECKSUM_MISMATCH");
-  assert.throws(() => decodeInvite(encoded.replace(/^2\./, "3.")), (error) => error instanceof InviteLinkError && error.code === "UNSUPPORTED_VERSION");
+  assert.throws(() => decodeInvite(encoded.replace(/^3\./, "4.")), (error) => error instanceof InviteLinkError && error.code === "UNSUPPORTED_VERSION");
   assert.throws(() => decodeInvite("v1.not+base64.00000000"), /格式不完整/);
 });
 
@@ -125,6 +144,11 @@ test("the published surface is static, relative-path safe, and network-free", as
   assert.equal(html.indexOf("<img"), firstCrawlerImage.index);
   assert.match(html, /name="shareIcon"/);
   assert.match(html, /name="shareCopy"/);
+  assert.match(html, /id="preset-grid"/);
+  assert.match(html, /id="reveal-block"/);
+  assert.match(html, /id="map-panel"/);
+  assert.match(app, /from "\.\/presets\.js"/);
+  assert.match(app, /from "\.\/map-links\.js"/);
   assert.doesNotMatch(`${html}\n${app}\n${css}\n${shareOptions}`, /fetch\(|XMLHttpRequest|https?:\/\/(?!markjinli\.github\.io)/);
   assert.doesNotMatch(app, /innerHTML|localStorage|sessionStorage/);
   assert.match(app, /shareRoutePath\(activeShareIcon\.id, activeShareCopy\.id\)/);

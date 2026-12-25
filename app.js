@@ -6,9 +6,11 @@ import {
   normalizeInvite,
   splitWeddingDate,
 } from "./invite-codec.js";
+import { buildMapLinks, mapQuery } from "./map-links.js";
+import { PRANK_PRESETS, presetById } from "./presets.js";
 import { shareCopyById, shareIconById, shareRoutePath } from "./share-options.js";
 
-const ORIGINAL_TITLE = "合禧请帖｜生成属于你们的婚礼 H5";
+const ORIGINAL_TITLE = "合禧请帖｜把一件小事，办成终身大事";
 const DEFAULT_MESSAGE = "诚邀您见证我们的幸福时刻，期待与您分享这份喜悦。";
 
 const builderView = document.querySelector("#builder-view");
@@ -97,6 +99,48 @@ function setupSharePresentation() {
   updateBuilderSharePreview();
 }
 
+function setupPresets() {
+  const grid = byId("preset-grid");
+  if (!grid) return;
+  for (const preset of PRANK_PRESETS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preset-button";
+    button.dataset.preset = preset.id;
+    const emoji = document.createElement("span");
+    emoji.className = "preset-emoji";
+    emoji.setAttribute("aria-hidden", "true");
+    emoji.textContent = preset.emoji;
+    const copy = document.createElement("span");
+    copy.className = "preset-copy";
+    const strong = document.createElement("strong");
+    strong.textContent = preset.label;
+    const small = document.createElement("small");
+    small.textContent = preset.subtitle;
+    copy.append(strong, small);
+    button.append(emoji, copy);
+    button.addEventListener("click", () => applyPreset(preset.id));
+    grid.append(button);
+  }
+}
+
+function applyPreset(id) {
+  const preset = presetById(id);
+  if (!preset) return;
+  const values = preset.build(new Date());
+  for (const [name, value] of Object.entries(values)) {
+    const field = form.elements.namedItem(name);
+    if (field) field.value = value;
+  }
+  messageCount.value = String(Array.from(messageInput.value).length);
+  document.querySelectorAll("[data-preset]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.preset === id);
+  });
+  clearFormError();
+  updateBuilderSharePreview();
+  showToast(id === "custom" ? "已清空，可以自由发挥了" : `已填入「${preset.label}」，改改地点就能发`);
+}
+
 function setView(view) {
   if (view !== "invite" && inviteMusic && !inviteMusic.paused) inviteMusic.pause();
   document.body.dataset.view = view;
@@ -164,6 +208,9 @@ function valuesFromForm() {
     venue: fields.get("venue"),
     address: fields.get("address"),
     message: fields.get("message") || DEFAULT_MESSAGE,
+    coords: fields.get("coords"),
+    reason: fields.get("reason"),
+    gift: fields.get("gift"),
   });
 }
 
@@ -240,6 +287,19 @@ function populateInvite(invite) {
 
   byId("time-detail").hidden = !invite.time;
   byId("content-address").hidden = !invite.address;
+
+  const reason = invite.reason || "";
+  const gift = invite.gift || "";
+  setText("reveal-reason", reason);
+  setText("reveal-gift", gift);
+  if (byId("reveal-block")) byId("reveal-block").hidden = !reason && !gift;
+  if (byId("reveal-gift")) byId("reveal-gift").hidden = !gift;
+
+  setText("map-query", mapQuery(invite));
+  for (const link of buildMapLinks(invite)) {
+    const anchor = byId(`map-${link.id}`);
+    if (anchor) anchor.href = link.href;
+  }
 }
 
 function showInvite(invite) {
@@ -369,23 +429,9 @@ personAInput.addEventListener("input", updateBuilderSharePreview);
 personBInput.addEventListener("input", updateBuilderSharePreview);
 
 byId("quick-fill").addEventListener("click", () => {
-  const samples = {
-    personA: "林知夏",
-    personB: "周亦安",
-    date: "2027-05-20",
-    time: "18:08",
-    venue: "合禧宴会厅",
-    address: "上海市黄浦区中山东一路 18 号 3 楼",
-    message: DEFAULT_MESSAGE,
-  };
-  for (const [name, value] of Object.entries(samples)) {
-    const field = form.elements.namedItem(name);
-    if (field) field.value = value;
-  }
-  messageCount.value = String(Array.from(messageInput.value).length);
-  clearFormError();
-  updateBuilderSharePreview();
-  showToast("已填入示例内容，可直接生成链接");
+  const options = PRANK_PRESETS.filter((preset) => preset.id !== "custom");
+  const picked = options[Math.floor(Math.random() * options.length)];
+  applyPreset(picked.id);
 });
 
 byId("open-invite").addEventListener("click", () => setPage("content"));
@@ -434,4 +480,5 @@ window.addEventListener("hashchange", handleLocation);
 window.addEventListener("popstate", handleLocation);
 
 setupSharePresentation();
+setupPresets();
 handleLocation();

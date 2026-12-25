@@ -384,6 +384,47 @@ button {
   line-height: 1.5;
 }
 
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.preset-button {
+  display: flex;
+  min-width: 0;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid rgba(78, 45, 34, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.58);
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.preset-emoji {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(159, 36, 48, 0.07);
+  font-size: 17px;
+}
+
+.preset-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.preset-copy strong { color: #503b34; font-size: 10px; }
+.preset-copy small { overflow: hidden; color: #9c8981; font-size: 8px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.preset-button:hover { transform: translateY(-1px); border-color: rgba(159, 36, 48, 0.3); }
+.preset-button.active { border-color: rgba(159, 36, 48, 0.58); background: rgba(159, 36, 48, 0.055); box-shadow: 0 0 0 3px rgba(159, 36, 48, 0.06); }
+
 .invite-form fieldset {
   display: grid;
   gap: 13px;
@@ -1101,6 +1142,57 @@ button {
 .detail-item small { color: #a18e86; font-size: 8px; letter-spacing: 0.13em; }
 .detail-item strong { color: #4e352e; font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.35; }
 .detail-item em { color: #8d7971; font-size: 10px; font-style: normal; line-height: 1.5; }
+
+.reveal-block {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 24px 20px 22px;
+  border: 1px dashed rgba(159, 36, 48, 0.34);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(159, 36, 48, 0.055), rgba(198, 155, 82, 0.08));
+  text-align: center;
+}
+
+.reveal-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  transform: rotate(-3deg);
+  border: 2px solid rgba(159, 36, 48, 0.68);
+  border-radius: 4px;
+  color: var(--red);
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.reveal-kicker { margin: 4px 0 0; color: #a18e86; font-size: 9px; letter-spacing: 0.14em; }
+.reveal-block h2 { margin: 0; color: var(--red); font-family: var(--serif); font-size: clamp(20px, 6vw, 26px); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.reveal-gift { margin: 2px 0 0; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); color: #70584f; font-size: 10px; line-height: 1.6; }
+
+.map-panel {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 6px;
+  padding: 16px;
+  border: 1px solid rgba(83, 48, 38, 0.11);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.map-panel-head { display: flex; gap: 11px; align-items: center; }
+.map-pin { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: rgba(159, 36, 48, 0.08); font-size: 16px; }
+.map-panel-head > div { display: grid; min-width: 0; gap: 2px; }
+.map-panel-head small { color: #a18e86; font-size: 8px; letter-spacing: 0.13em; }
+.map-panel-head strong { color: #4e352e; font-family: var(--serif); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.map-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 13px; }
+.map-link { display: grid; min-height: 38px; place-items: center; border: 1px solid rgba(159, 36, 48, 0.24); border-radius: 9px; background: #fffaf2; color: var(--red); font-size: 10px; font-weight: 700; text-decoration: none; }
+.map-link:hover { background: var(--red); color: #fff9ee; }
+.map-note { margin: 9px 0 0; color: #a18e86; font-size: 8px; line-height: 1.5; text-align: center; }
 
 .await-block { display: grid; justify-items: center; padding: 40px 10px 36px; text-align: center; }
 .await-block i { position: relative; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gold); }
